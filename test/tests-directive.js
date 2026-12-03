@@ -1390,3 +1390,5 @@ testFail(
   "function invalid() { \"\\7\\\n\"; \"use strict\"; }",
   "Octal literal in strict mode (1:22)",
   { ecmaVersion: 6 })
+
+testFail('"\\8"; "use strict"', "Invalid escape sequence (1:2)", {ecmaVersion: 6})
