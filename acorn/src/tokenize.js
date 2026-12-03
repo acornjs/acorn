@@ -316,7 +316,7 @@ pp.readToken_question = function() { // '?'
 pp.readToken_numberSign = function() { // '#'
   const ecmaVersion = this.options.ecmaVersion
   let code = 35 // '#'
-  if (ecmaVersion >= 13) {
+  if (ecmaVersion >= 13 && this.pos < this.input.length - 1) {
     ++this.pos
     code = this.fullCharCodeAtPos()
     if (isIdentifierStart(code, true) || code === 92 /* '\' */) {
