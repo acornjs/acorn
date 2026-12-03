@@ -155,6 +155,8 @@ pp.parseMaybeAssign = function(forInit, refDestructuringErrors, afterLeftParse) 
     this.next()
     node.right = this.parseMaybeAssign(forInit)
     if (oldDoubleProto > -1) refDestructuringErrors.doubleProto = oldDoubleProto
+    if (oldTrailingComma > -1) refDestructuringErrors.trailingComma = oldTrailingComma
+    if (oldParenAssign > -1) refDestructuringErrors.parenthesizedAssign = oldParenAssign
     return this.finishNode(node, "AssignmentExpression")
   } else {
     if (ownDestructuringErrors) this.checkExpressionErrors(refDestructuringErrors, true)
