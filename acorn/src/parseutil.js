@@ -21,7 +21,7 @@ pp.strictDirective = function(start) {
       skip.lastIndex = start + match[0].length
       let spaceAfter = skip.exec(this.input), end = spaceAfter.index + spaceAfter[0].length
       let next = this.input.charAt(end)
-      return end == this.input.length || next === ";" || next === "}" ||
+      return end === this.input.length || next === ";" || next === "}" ||
         (lineBreak.test(spaceAfter[0]) &&
          // After a line break, ++/-- start a new statement (ASI), while a
          // single + or - can continue the expression. Same for `in` /
