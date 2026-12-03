@@ -13600,6 +13600,8 @@ testFail("(...[ 5 ]) => {}", "Unexpected token (1:6)", {ecmaVersion: 7});
 test("[...{ a }] = b", {}, {ecmaVersion: 6});
 
 testFail("[...a, b] = c", "Comma is not permitted after the rest element (1:5)", {ecmaVersion: 6});
+// Default after an element following rest must keep the same error (#1483).
+testFail("[...a, b = 1] = c", "Comma is not permitted after the rest element (1:5)", {ecmaVersion: 6});
 
 testFail("({ t(eval) { \"use strict\"; } });", "Binding eval in strict mode (1:5)", {ecmaVersion: 6});
 

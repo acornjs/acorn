@@ -1,7 +1,7 @@
 
 if (typeof exports !== "undefined") {
   var driver = require("./driver.js");
-  var test = driver.test, testFail = driver.testFail;
+  var test = driver.test, testFail = driver.testFail, testAssert = driver.testAssert;
 }
 
 //-----------------------------------------------------------------------------
@@ -3553,3 +3553,16 @@ testFail("async () => class { x = await }", "Cannot use keyword 'await' outside 
 testFail("async function\\u1111() { }", "Unexpected token (1:20)", {ecmaVersion: 8})
 
 testFail("async(a)(b) => 1", "Unexpected token (1:12)", {ecmaVersion: 8})
+
+
+// https://github.com/acornjs/acorn/issues/1483 — async function expression
+// must leave exprAllowed false so the following `/` is division, not a regexp.
+test("x = async function(){} / 2", {}, {ecmaVersion: 8})
+test("x = function(){} / 2", {}, {ecmaVersion: 8})
+testAssert("x = async function(){} / 2", function(ast) {
+  var right = ast.body[0].expression.right
+  if (right.type !== "BinaryExpression" || right.operator !== "/")
+    return "expected division BinaryExpression, got " + JSON.stringify(right && right.type)
+  if (!right.left || right.left.type !== "FunctionExpression" || right.left.async !== true)
+    return "expected async FunctionExpression on the left of /"
+}, {ecmaVersion: 8, loose: false})

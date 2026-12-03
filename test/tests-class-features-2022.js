@@ -2037,6 +2037,9 @@ testFail("class C { #aaa }", "Unexpected character '#' (1:10)", {ecmaVersion: 12
 
 // Unexpected character
 testFail("class C { # aaa }", "Unexpected character ' ' (1:11)", {ecmaVersion: 13})
+// Lone # at EOF must report '#' itself, not a bogus following code point (#1483).
+testFail("#", "Unexpected character '#' (1:0)", {ecmaVersion: 13})
+testFail("x = 1; #", "Unexpected character '#' (1:7)", {ecmaVersion: 13})
 testFail("class C { #+aaa }", "Unexpected character '+' (1:11)", {ecmaVersion: 13})
 testFail("class C { #👍 }", "Unexpected character '👍' (1:11)", {ecmaVersion: 13})
 
