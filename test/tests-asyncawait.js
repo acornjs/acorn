@@ -3553,3 +3553,6 @@ testFail("async () => class { x = await }", "Cannot use keyword 'await' outside 
 testFail("async function\\u1111() { }", "Unexpected token (1:20)", {ecmaVersion: 8})
 
 testFail("async(a)(b) => 1", "Unexpected token (1:12)", {ecmaVersion: 8})
+
+test("x = async function(){} / 2", {}, {ecmaVersion: 8})
+test("x = function(){} / 2", {}, {ecmaVersion: 8})
