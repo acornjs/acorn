@@ -23,7 +23,11 @@ pp.strictDirective = function(start) {
       let next = this.input.charAt(end)
       return next === ";" || next === "}" ||
         (lineBreak.test(spaceAfter[0]) &&
-         !(/[(`.[+\-/*%<>=,?^&]/.test(next) ||
+         // After a line break, ++/-- start a new statement (ASI), while a
+         // single + or - can continue the expression. Same for `in` /
+         // `instanceof` vs an identifier that only looks like those keywords.
+         !(/[(`.[/*%<>=,?^&]/.test(next) ||
+           (next === "+" || next === "-") && this.input.charAt(end + 1) !== next ||
            next === "!" && this.input.charAt(end + 1) === "=" ||
            next === "i" && keywordOpAt(this, end)))
     }
@@ -46,6 +50,9 @@ function keywordOpAt(parser, pos) {
     if (!isIdentifierChar(ch, true)) break
     end += ch <= 0xffff ? 1 : 2
   }
+  // A following backslash continues the identifier via an escape sequence
+  // (e.g. `in\u0078` is the identifier `inx`, not the `in` keyword).
+  if (parser.input.charCodeAt(end) === 92) return false
   return end === pos + 2 && parser.input.slice(pos, end) === "in" ||
     end === pos + 10 && parser.input.slice(pos, end) === "instanceof"
 }
