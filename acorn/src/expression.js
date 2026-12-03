@@ -155,6 +155,12 @@ pp.parseMaybeAssign = function(forInit, refDestructuringErrors, afterLeftParse) 
     this.next()
     node.right = this.parseMaybeAssign(forInit)
     if (oldDoubleProto > -1) refDestructuringErrors.doubleProto = oldDoubleProto
+    // Restore outer trailingComma/parenthesizedAssign cleared at the start of
+    // this call. Without this, `[...a, b = 1] = c` loses the "comma after rest"
+    // marker that `[...a, b] = c` keeps, because the default-value assignment
+    // returns before the restore on the non-assign path.
+    if (oldTrailingComma > -1) refDestructuringErrors.trailingComma = oldTrailingComma
+    if (oldParenAssign > -1) refDestructuringErrors.parenthesizedAssign = oldParenAssign
     return this.finishNode(node, "AssignmentExpression")
   } else {
     if (ownDestructuringErrors) this.checkExpressionErrors(refDestructuringErrors, true)
@@ -452,8 +458,13 @@ pp.parseExprAtom = function(refDestructuringErrors, forInit, forNew) {
   case tt.name:
     let startPos = this.start, startLoc = this.startLoc, containsEsc = this.containsEsc
     let id = this.parseIdent(false)
-    if (this.options.ecmaVersion >= 8 && !containsEsc && id.name === "async" && !this.canInsertSemicolon() && this.eat(tt._function)) {
+    if (this.options.ecmaVersion >= 8 && !containsEsc && id.name === "async" && !this.canInsertSemicolon() && this.type === tt._function) {
+      // Override before next(): eat()/next() would already tokenize the following
+      // token (often "(") and push its context, so overrideContext would replace
+      // the wrong entry and leave the function context as f_stat. That makes
+      // exprAllowed true after the closing brace, so `/` is read as a regexp.
       this.overrideContext(tokenCtxTypes.f_expr)
+      this.next()
       return this.parseFunction(this.startNodeAt(startPos, startLoc), 0, false, true, forInit)
     }
     if (canBeArrow && !this.canInsertSemicolon()) {

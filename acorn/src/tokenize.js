@@ -315,16 +315,22 @@ pp.readToken_question = function() { // '?'
 
 pp.readToken_numberSign = function() { // '#'
   const ecmaVersion = this.options.ecmaVersion
-  let code = 35 // '#'
+  const hashPos = this.pos
   if (ecmaVersion >= 13) {
     ++this.pos
-    code = this.fullCharCodeAtPos()
+    if (this.pos >= this.input.length) {
+      // At EOF, fullCharCodeAtPos() is not a real following character and used
+      // to surface a bogus code point (e.g. U+10000) in the error message.
+      this.raise(hashPos, "Unexpected character '#'")
+    }
+    let code = this.fullCharCodeAtPos()
     if (isIdentifierStart(code, true) || code === 92 /* '\' */) {
       return this.finishToken(tt.privateId, this.readWord1())
     }
+    this.raise(this.pos, "Unexpected character '" + codePointToString(code) + "'")
   }
 
-  this.raise(this.pos, "Unexpected character '" + codePointToString(code) + "'")
+  this.raise(hashPos, "Unexpected character '#'")
 }
 
 pp.getTokenFromCode = function(code) {
