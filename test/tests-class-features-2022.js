@@ -6397,6 +6397,16 @@ testFail(`class X { static { return; } }`, "'return' outside of function (1:19)"
 test("class C { x = () => { arguments: 1 } }", {}, {ecmaVersion: 13})
 test("class C { static { arguments: for (;;) { break arguments } } }", {}, {ecmaVersion: 13})
 
+test("class C { static { var a; function a() {} } }", {}, {ecmaVersion: 13})
+
+test("class C { static { function a() {} var a; } }", {}, {ecmaVersion: 13})
+
+test("class C { static { function a() {} function a() {} } }", {}, {ecmaVersion: 13})
+
+testFail("class C { static { let a; function a() {} } }", "Identifier 'a' has already been declared (1:35)", {ecmaVersion: 13})
+
+testFail("class C { static { { function a() {} var a; } } }", "Identifier 'a' has already been declared (1:41)", {ecmaVersion: 13})
+
 test("class C { x = 1\n\\u{69}n }", {}, {ecmaVersion: 13})
 
 testFail("#", "Unexpected character '#' (1:0)", {ecmaVersion: 13})

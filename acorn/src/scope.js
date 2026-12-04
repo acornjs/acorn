@@ -32,7 +32,7 @@ pp.exitScope = function() {
 // > At the top level of a function, or script, function declarations are
 // > treated like var declarations rather than like lexical declarations.
 pp.treatFunctionsAsVarInScope = function(scope) {
-  return (scope.flags & SCOPE_FUNCTION) || !this.inModule && (scope.flags & SCOPE_TOP)
+  return (scope.flags & (SCOPE_FUNCTION | SCOPE_CLASS_STATIC_BLOCK)) || !this.inModule && (scope.flags & SCOPE_TOP)
 }
 
 pp.declareName = function(name, bindingType, pos) {
