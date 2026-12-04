@@ -6397,6 +6397,20 @@ testFail(`class X { static { return; } }`, "'return' outside of function (1:19)"
 test("class C { x = () => { arguments: 1 } }", {}, {ecmaVersion: 13})
 test("class C { static { arguments: for (;;) { break arguments } } }", {}, {ecmaVersion: 13})
 
+// https://github.com/acornjs/acorn/issues/1487 - `arguments` is
+// forbidden in a class static block even when nested inside an arrow
+// function (ContainsArguments propagates through arrows), but a
+// non-arrow function boundary ends the search.
+testFail("class A { static { () => arguments } }", "Cannot use arguments in class static initialization block (1:25)", {ecmaVersion: 13})
+testFail("class A { static { () => () => arguments } }", "Cannot use arguments in class static initialization block (1:31)", {ecmaVersion: 13})
+testFail("class A { static { async () => arguments } }", "Cannot use arguments in class static initialization block (1:31)", {ecmaVersion: 13})
+testFail("class A { static { { () => arguments } } }", "Cannot use arguments in class static initialization block (1:27)", {ecmaVersion: 13})
+testFail("class A { static { () => await } }", "Cannot use keyword 'await' outside an async function (1:25)", {ecmaVersion: 13, sourceType: "module"})
+test("class A { static { function f() { return arguments } } }", {}, {ecmaVersion: 13})
+test("class A { static { () => function f() { return arguments } } }", {}, {ecmaVersion: 13})
+test("class A { static { () => await } }", {}, {ecmaVersion: 13})
+test("class A { static { () => { class await {} } } }", {}, {ecmaVersion: 13})
+
 test("class C { x = 1\n\\u{69}n }", {}, {ecmaVersion: 13})
 
 testFail("#", "Unexpected character '#' (1:0)", {ecmaVersion: 13})
