@@ -5,7 +5,7 @@ import {getOptions} from "./options.js"
 import {wordsRegexp} from "./util.js"
 import {
   SCOPE_TOP, SCOPE_FUNCTION, SCOPE_ASYNC, SCOPE_GENERATOR, SCOPE_SUPER, SCOPE_DIRECT_SUPER,
-  SCOPE_ARROW, SCOPE_CLASS_STATIC_BLOCK, SCOPE_CLASS_FIELD_INIT, SCOPE_SWITCH
+  SCOPE_ARROW, SCOPE_CLASS_STATIC_BLOCK, SCOPE_CLASS_FIELD_INIT, SCOPE_SWITCH, SCOPE_VAR
 } from "./scopeflags.js"
 
 export class Parser {
@@ -160,6 +160,23 @@ export class Parser {
 
   get inClassStaticBlock() {
     return (this.currentVarScope().flags & SCOPE_CLASS_STATIC_BLOCK) > 0
+  }
+
+  // Like inClassStaticBlock, but seeing through arrow functions. Per the
+  // ContainsArguments static semantics, `arguments` is forbidden in a
+  // class static block even when nested inside an arrow function, and
+  // only a non-arrow function boundary (or a nested class field
+  // initializer) ends the search. `await` intentionally keeps using
+  // inClassStaticBlock: test262 treats `await` as an identifier within
+  // arrow function bodies (static-init-await-binding-valid).
+  get inClassStaticBlockForArguments() {
+    for (let i = this.scopeStack.length - 1; i >= 0; i--) {
+      let {flags} = this.scopeStack[i]
+      if (flags & SCOPE_ARROW) continue
+      if (flags & (SCOPE_VAR | SCOPE_CLASS_FIELD_INIT | SCOPE_CLASS_STATIC_BLOCK))
+        return (flags & SCOPE_CLASS_STATIC_BLOCK) > 0
+    }
+    return false
   }
 
   static extend(...plugins) {

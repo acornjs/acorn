@@ -1069,8 +1069,10 @@ pp.checkUnreserved = function({start, end, name}) {
   let isArgumentsID = name === "arguments" && !(start === this.statementStart && this.type === tt.colon)
   if (!(this.currentThisScope().flags & SCOPE_VAR) && isArgumentsID)
     this.raiseRecoverable(start, "Cannot use 'arguments' in class field initializer")
-  if (this.inClassStaticBlock && (isArgumentsID || name === "await"))
-    this.raise(start, `Cannot use ${name} in class static initialization block`)
+  if (isArgumentsID && this.inClassStaticBlockForArguments)
+    this.raise(start, "Cannot use arguments in class static initialization block")
+  if (name === "await" && this.inClassStaticBlock)
+    this.raise(start, "Cannot use await in class static initialization block")
   if (this.keywords.test(name))
     this.raise(start, `Unexpected keyword '${name}'`)
   if (this.options.ecmaVersion < 6 &&
