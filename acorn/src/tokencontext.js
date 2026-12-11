@@ -71,7 +71,7 @@ pp.inGeneratorContext = function() {
 
 pp.updateContext = function(prevType) {
   let update, type = this.type
-  if (type.keyword && prevType === tt.dot)
+  if (type.keyword && (prevType === tt.dot || prevType === tt.questionDot))
     this.exprAllowed = false
   else if (update = type.updateContext)
     update.call(this, prevType)
@@ -158,7 +158,7 @@ tt.star.updateContext = function(prevType) {
 
 tt.name.updateContext = function(prevType) {
   let allowed = false
-  if (this.options.ecmaVersion >= 6 && prevType !== tt.dot) {
+  if (this.options.ecmaVersion >= 6 && (prevType !== tt.dot && prevType !== tt.questionDot)) {
     if (this.value === "of" && !this.exprAllowed ||
         this.value === "yield" && this.inGeneratorContext())
       allowed = true

@@ -1426,3 +1426,6 @@ testFail("for (obj?.foo in {});", "Optional chaining cannot appear in left-hand 
 testFail("for (obj?.foo.bar in {});", "Optional chaining cannot appear in left-hand side (1:5)", { ecmaVersion: 11 })
 testFail("for (obj?.foo of []);", "Optional chaining cannot appear in left-hand side (1:5)", { ecmaVersion: 11 })
 testFail("for (obj?.foo.bar of []);", "Optional chaining cannot appear in left-hand side (1:5)", { ecmaVersion: 11 })
+
+test("obj?.return / 2", {}, {ecmaVersion: 11})
+test("obj?.of / 2", {}, {ecmaVersion: 11})
