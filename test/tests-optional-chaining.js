@@ -1429,3 +1429,4 @@ testFail("for (obj?.foo.bar of []);", "Optional chaining cannot appear in left-h
 
 test("obj?.return / 2", {}, {ecmaVersion: 11})
 test("obj?.of / 2", {}, {ecmaVersion: 11})
+test("a?.class + 1", {}, {ecmaVersion: 11})

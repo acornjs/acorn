@@ -1109,9 +1109,11 @@ pp.parseIdentNode = function() {
     // To fix https://github.com/acornjs/acorn/issues/575
     // `class` and `function` keywords push new context into this.context.
     // But there is no chance to pop the context if the keyword is consumed as an identifier such as a property name.
-    // If the previous token is a dot, this does not apply because the context-managing code already ignored the keyword
+    // If the previous token is a dot or `?.`, this does not apply because the context-managing code already ignored
+    // the keyword
     if ((node.name === "class" || node.name === "function") &&
-      (this.lastTokEnd !== this.lastTokStart + 1 || this.input.charCodeAt(this.lastTokStart) !== 46)) {
+        !(this.lastTokEnd === this.lastTokStart + 1 && this.input.charCodeAt(this.lastTokStart) === 46 ||
+          this.lastTokEnd === this.lastTokStart + 2 && this.input.slice(this.lastTokStart, this.lastTokEnd) === "?.")) {
       this.context.pop()
     }
     this.type = tt.name
