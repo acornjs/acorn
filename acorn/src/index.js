@@ -29,7 +29,7 @@ import {isIdentifierChar, isIdentifierStart} from "./identifier.js"
 import {Token} from "./tokenize.js"
 import {isNewLine, lineBreak, lineBreakG, nonASCIIwhitespace} from "./whitespace.js"
 
-export const version = "8.19.1"
+export const version = "8.19.2"
 export {
   Parser,
   defaultOptions,

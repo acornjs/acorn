@@ -1,3 +1,9 @@
+## 8.19.2 (2026-12-11)
+
+### Bug fixes
+
+Fix a regression that caused \`?.class\` (or \`function\`) to crash the parser.
+
 ## 8.19.1 (2026-12-11)
 
 ### Bug fixes
