@@ -122,7 +122,7 @@ tt.incDec.updateContext = function() {
 }
 
 tt._function.updateContext = tt._class.updateContext = function(prevType) {
-  if ((prevType.beforeExpr || prevType == tt.name && this.exprAllowed) &&
+  if ((prevType.beforeExpr || prevType === tt.name && this.exprAllowed) &&
       prevType !== tt._else &&
       !(prevType === tt.semi && this.curContext() !== types.p_stat) &&
       !(prevType === tt._return && lineBreak.test(this.input.slice(this.lastTokEnd, this.start))) &&
