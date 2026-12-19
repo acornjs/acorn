@@ -1089,6 +1089,7 @@ pp.checkUnreserved = function({start, end, name}) {
 
 pp.parseIdent = function(liberal) {
   let node = this.parseIdentNode()
+  this.exprAllowed = false
   this.next(!!liberal)
   this.finishNode(node, "Identifier")
   if (!liberal) {
