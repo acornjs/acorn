@@ -17040,3 +17040,4 @@ testFail("const x\nof", "Missing initializer in const declaration (1:7)", {ecmaV
 test("1\nof/2", {}, {ecmaVersion: 6})
 
 test("function* g() { var z = yield function() {} / 2; }", {}, {ecmaVersion: 6})
+test("x = class extends a[1 ? 0 : 0] {} / 2", {}, {ecmaVersion: 6})
