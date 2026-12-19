@@ -66,3 +66,6 @@ testFail("await 1", "Unexpected token (1:6)", {
   ecmaVersion: 13
 })
 testFail("await 1", "Unexpected token (1:6)", {ecmaVersion: 12})
+
+test("x = await function() {} / 2", {}, {ecmaVersion: 13, sourceType: "module"})
+test("x = await await class {} / 2", {}, {ecmaVersion: 13, sourceType: "module"})

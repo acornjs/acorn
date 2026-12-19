@@ -17038,3 +17038,5 @@ test("let\n--> c\nx = 1", {"body": [{"type": "VariableDeclaration"}]}, {ecmaVers
 testFail("const x\nof", "Missing initializer in const declaration (1:7)", {ecmaVersion: 6})
 
 test("1\nof/2", {}, {ecmaVersion: 6})
+
+test("function* g() { var z = yield function() {} / 2; }", {}, {ecmaVersion: 6})
