@@ -26993,6 +26993,8 @@ test("foo; function f() {} /regexp/", {});
 test("{function f() {} /regexp/}", {});
 test("function fn() {return\nfunction foo() {}\n/42/}", {});
 test("var x\n/foo/", {});
+test("label: function x() {} /re/", {})
+test("1 ? 0 : function() {} / 2", {})
 
 test("{}/=/", {
   type: "Program",
