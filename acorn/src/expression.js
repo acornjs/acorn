@@ -21,7 +21,7 @@ import {types as tokenCtxTypes} from "./tokencontext.js"
 import {Parser} from "./state.js"
 import {DestructuringErrors} from "./parseutil.js"
 import {lineBreak} from "./whitespace.js"
-import {functionFlags, SCOPE_ARROW, SCOPE_SUPER, SCOPE_DIRECT_SUPER, BIND_OUTSIDE, BIND_VAR, SCOPE_VAR} from "./scopeflags.js"
+import {functionFlags, SCOPE_ARROW, SCOPE_SUPER, SCOPE_DIRECT_SUPER, BIND_OUTSIDE, BIND_VAR, SCOPE_CLASS_FIELD_INIT, SCOPE_CLASS_STATIC_BLOCK} from "./scopeflags.js"
 
 const pp = Parser.prototype
 
@@ -1066,11 +1066,15 @@ pp.checkUnreserved = function({start, end, name}) {
     this.raiseRecoverable(start, "Cannot use 'yield' as identifier inside a generator")
   if (this.inAsync && name === "await")
     this.raiseRecoverable(start, "Cannot use 'await' as identifier inside an async function")
-  let isArgumentsID = name === "arguments" && !(start === this.statementStart && this.type === tt.colon)
-  if (!(this.currentThisScope().flags & SCOPE_VAR) && isArgumentsID)
-    this.raiseRecoverable(start, "Cannot use 'arguments' in class field initializer")
-  if (this.inClassStaticBlock && (isArgumentsID || name === "await"))
-    this.raise(start, `Cannot use ${name} in class static initialization block`)
+  if (name === "arguments" && !(start === this.statementStart && this.type === tt.colon)) {
+    let thisScopeFlags = this.currentThisScope().flags
+    if (thisScopeFlags & SCOPE_CLASS_FIELD_INIT)
+      this.raiseRecoverable(start, "Cannot use 'arguments' in class field initializer")
+    else if (thisScopeFlags & SCOPE_CLASS_STATIC_BLOCK)
+      this.raise(start, "Cannot use arguments in class static initialization block")
+  }
+  if (name === "await" && this.inClassStaticBlock)
+    this.raise(start, "Cannot use await in class static initialization block")
   if (this.keywords.test(name))
     this.raise(start, `Unexpected keyword '${name}'`)
   if (this.options.ecmaVersion < 6 &&

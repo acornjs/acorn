@@ -1557,9 +1557,14 @@ testFail("class C { static prototype }", "Classes can't have a static field name
 // arguments in initializer
 test("class C { aaa = { arguments: 1 } }", {}, {ecmaVersion: 13})
 test("class C { aaa = function(){ arguments } }", {}, {ecmaVersion: 13})
+test("class C { aaa = function(){ () => arguments } }", {}, {ecmaVersion: 13})
 test("class C { [arguments] = 0 }", {}, {ecmaVersion: 13})
 testFail("class C { aaa = arguments }", "Cannot use 'arguments' in class field initializer (1:16)", {ecmaVersion: 13})
 testFail("class C { aaa = { arguments } }", "Cannot use 'arguments' in class field initializer (1:18)", {ecmaVersion: 13})
+testFail("class C { aaa = () => arguments }", "Cannot use 'arguments' in class field initializer (1:22)", {ecmaVersion: 13})
+testFail("class C { aaa = () => () => arguments }", "Cannot use 'arguments' in class field initializer (1:28)", {ecmaVersion: 13})
+testFail("class C { aaa = (a = arguments) => {} }", "Cannot use 'arguments' in class field initializer (1:21)", {ecmaVersion: 13})
+testFail("class C { aaa = () => (a = arguments) => {} }", "Cannot use 'arguments' in class field initializer (1:27)", {ecmaVersion: 13})
 
 //------------------------------------------------------------------------------
 // Private Class Field
@@ -6396,6 +6401,33 @@ testFail(`class X { static { return; } }`, "'return' outside of function (1:19)"
 
 test("class C { x = () => { arguments: 1 } }", {}, {ecmaVersion: 13})
 test("class C { static { arguments: for (;;) { break arguments } } }", {}, {ecmaVersion: 13})
+
+// arguments in class static block
+test("class A { static { function f() { arguments } } }", {}, {ecmaVersion: 13})
+test("class A { static { function f() { () => arguments } } }", {}, {ecmaVersion: 13})
+test("class A { static { var f = function() { return () => arguments } } }", {}, {ecmaVersion: 13})
+test("class A { static { class B { m() { arguments } } } }", {}, {ecmaVersion: 13})
+test("class A { static { ({ m() { return () => arguments } }) } }", {}, {ecmaVersion: 13})
+test("class A { static { () => ({ m() { return arguments } }) } }", {}, {ecmaVersion: 13})
+test("class A { static { () => { function f() { () => arguments } } } }", {}, {ecmaVersion: 13})
+test("class A { static { () => ({ arguments: 1 }) } }", {}, {ecmaVersion: 13})
+test("class A { static { () => { arguments: for (;;) { break arguments } } } }", {}, {ecmaVersion: 13})
+test("class A { static { () => { let await = 1 } } }", {}, {ecmaVersion: 13})
+test("class A { static { async () => { await 1 } } }", {}, {ecmaVersion: 13})
+testFail("class A { static { arguments } }", "Cannot use arguments in class static initialization block (1:19)", {ecmaVersion: 13})
+testFail("class A { static { () => arguments } }", "Cannot use arguments in class static initialization block (1:25)", {ecmaVersion: 13})
+testFail("class A { static { () => () => arguments } }", "Cannot use arguments in class static initialization block (1:31)", {ecmaVersion: 13})
+testFail("class A { static { async () => arguments } }", "Cannot use arguments in class static initialization block (1:31)", {ecmaVersion: 13})
+testFail("class A { static { (a = arguments) => {} } }", "Cannot use arguments in class static initialization block (1:24)", {ecmaVersion: 13})
+testFail("class A { static { () => (a = arguments) => {} } }", "Cannot use arguments in class static initialization block (1:30)", {ecmaVersion: 13})
+testFail("class A { static { () => async (a = arguments) => {} } }", "Cannot use arguments in class static initialization block (1:36)", {ecmaVersion: 13})
+testFail("class A { static { ({ [arguments]: 1 }) } }", "Cannot use arguments in class static initialization block (1:23)", {ecmaVersion: 13})
+testFail("class A { static { () => ({ [arguments]: 1 }) } }", "Cannot use arguments in class static initialization block (1:29)", {ecmaVersion: 13})
+testFail("class A { static { () => ({ arguments }) } }", "Cannot use arguments in class static initialization block (1:28)", {ecmaVersion: 13})
+testFail("class A { static { class B { [arguments]() {} } } }", "Cannot use arguments in class static initialization block (1:30)", {ecmaVersion: 13})
+testFail("class A { static { () => class B { [arguments]() {} } } }", "Cannot use arguments in class static initialization block (1:36)", {ecmaVersion: 13})
+testFail("class A { static { () => { class B extends arguments {} } } }", "Cannot use arguments in class static initialization block (1:43)", {ecmaVersion: 13})
+testFail("class A { static { () => { arguments: arguments } } }", "Cannot use arguments in class static initialization block (1:38)", {ecmaVersion: 13})
 
 test("class C { x = 1\n\\u{69}n }", {}, {ecmaVersion: 13})
 
