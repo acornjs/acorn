@@ -195,3 +195,5 @@ statements.forEach(statement => {
     )
   })
 })
+
+testFail("0x1nin obj", "Identifier directly after number (1:4)", {ecmaVersion: 11})

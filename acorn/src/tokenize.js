@@ -515,7 +515,8 @@ pp.readRadixNumber = function(radix) {
   if (this.options.ecmaVersion >= 11 && this.input.charCodeAt(this.pos) === 110) {
     val = stringToBigInt(this.input.slice(start, this.pos))
     ++this.pos
-  } else if (isIdentifierStart(this.fullCharCodeAtPos())) this.raise(this.pos, "Identifier directly after number")
+  }
+  if (isIdentifierStart(this.fullCharCodeAtPos())) this.raise(this.pos, "Identifier directly after number")
   return this.finishToken(tt.num, val)
 }
 
