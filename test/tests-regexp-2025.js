@@ -17,6 +17,8 @@ testFail("/(?<x>a)|(?<x>b)(?<x>c)/", "Invalid regular expression: /(?<x>a)|(?<x>
 testFail("/(?:(?<x>a)|(?<x>b))(?<x>c)/", "Invalid regular expression: /(?:(?<x>a)|(?<x>b))(?<x>c)/: Duplicate capture group name (1:1)", {ecmaVersion: 2025})
 testFail("/(?<x>a)(?:(?<x>b)|(?<x>c))/", "Invalid regular expression: /(?<x>a)(?:(?<x>b)|(?<x>c))/: Duplicate capture group name (1:1)", {ecmaVersion: 2025})
 testFail("/(?:(?:(?<x>a)|(?<x>b))|(?:))(?<x>c)/", "Invalid regular expression: /(?:(?:(?<x>a)|(?<x>b))|(?:))(?<x>c)/: Duplicate capture group name (1:1)", {ecmaVersion: 2025})
+testFail("/((?<x>a))((?<x>b))/", "Invalid regular expression: /((?<x>a))((?<x>b))/: Duplicate capture group name (1:1)", {ecmaVersion: 2025})
+testFail("/(?:(?<x>a)|y)(?:(?<x>b)|z)/", "Invalid regular expression: /(?:(?<x>a)|y)(?:(?<x>b)|z)/: Duplicate capture group name (1:1)", {ecmaVersion: 2025})
 
 // Modifiers
 test("/(?i-m:p)?/", {}, {ecmaVersion: 2025})

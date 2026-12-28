@@ -8,9 +8,11 @@ const pp = Parser.prototype
 // Track disjunction structure to determine whether a duplicate
 // capture group name is allowed because it is in a separate branch.
 class BranchID {
-  constructor(parent, base) {
+  constructor(parent, disjunct) {
     // Parent disjunction branch
     this.parent = parent
+    // Whether this set of siblings is an actual disjunction
+    this.disjunct = disjunct
     // Used by separatedFrom to find the shared ancestor between two
     // branches in linear time.
     this.mark = null
@@ -20,10 +22,11 @@ class BranchID {
     // A branch is separate from another branch if they or any of
     // their parents are siblings in a given disjunction
     for (let mark = this; mark; mark = mark.parent) mark.mark = this
-    for (let scan = alt; scan; scan = scan.parent) if (scan.mark === this) {
+    for (let scan = alt, dis = alt.disjunct; scan; scan = scan.parent) {
       // `scan` is the nearest shared ancestor. Must both be
-      // descendants of it.
-      return scan !== alt && scan !== this
+      // descendants of it, and it must be disjunct.
+      if (scan.mark === this) return dis && scan !== alt && scan !== this
+      dis = scan.disjunct
     }
     return alt !== this
   }
@@ -226,10 +229,14 @@ pp.regexp_pattern = function(state) {
 // https://www.ecma-international.org/ecma-262/8.0/#prod-Disjunction
 pp.regexp_disjunction = function(state) {
   let trackDisjunction = this.options.ecmaVersion >= 16
-  if (trackDisjunction) state.branchID = new BranchID(state.branchID)
+  let baseID = state.branchID
+  if (trackDisjunction) state.branchID = new BranchID(baseID, false)
   this.regexp_alternative(state)
   while (state.eat(0x7C /* | */)) {
-    if (trackDisjunction) state.branchID = new BranchID(state.branchID.parent)
+    if (trackDisjunction) {
+      state.branchID.disjunct = true
+      state.branchID = new BranchID(baseID, true)
+    }
     this.regexp_alternative(state)
   }
   if (trackDisjunction) state.branchID = state.branchID.parent
