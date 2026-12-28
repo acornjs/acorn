@@ -16415,6 +16415,27 @@ testFail("{ function f() {} function* f() {} }",
 testFail("{ function* f() {} function f() {} }",
     "Identifier 'f' has already been declared (1:28)", {ecmaVersion: 6})
 
+testFail("l: function f() {} let f;",
+    "Identifier 'f' has already been declared (1:23)", {ecmaVersion: 6})
+
+testFail("let f; l: function f() {}",
+    "Identifier 'f' has already been declared (1:19)", {ecmaVersion: 6})
+
+testFail("{ l: function f() {} let f; }",
+    "Identifier 'f' has already been declared (1:25)", {ecmaVersion: 6})
+
+testFail("{ l: function f() {} var f; }",
+    "Identifier 'f' has already been declared (1:25)", {ecmaVersion: 6})
+
+testFail("l1: l2: function f() {} let f;",
+    "Identifier 'f' has already been declared (1:28)", {ecmaVersion: 6})
+
+test("{ l: function f() {} } let f;", {}, {ecmaVersion: 6})
+
+test("l: function f() {} var f;", {}, {ecmaVersion: 6})
+
+test("l: function f() {} function f() {}", {}, {ecmaVersion: 6})
+
 test("class Foo {} /regexp/", {}, {ecmaVersion: 6})
 
 test("(class Foo {} / 2)", {}, {ecmaVersion: 6})
