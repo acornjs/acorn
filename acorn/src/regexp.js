@@ -11,21 +11,27 @@ class BranchID {
   constructor(parent, base) {
     // Parent disjunction branch
     this.parent = parent
-    // Used by separatedFrom to find the shared ancestor between two
+    // Shared disjunction identifier for sibling alternatives
+    this.base = base || this
+    // Used by separatedFrom to find the shared disjunction between two
     // branches in linear time.
     this.mark = null
+    this.branch = null
   }
 
   separatedFrom(alt) {
     // A branch is separate from another branch if they or any of
-    // their parents are siblings in a given disjunction
-    for (let mark = this; mark; mark = mark.parent) mark.mark = this
-    for (let scan = alt; scan; scan = scan.parent) if (scan.mark === this) {
-      // `scan` is the nearest shared ancestor. Must both be
-      // descendants of it.
-      return scan !== alt && scan !== this
+    // their parents are distinct alternatives of the same disjunction
+    for (let scan = this; scan; scan = scan.parent) {
+      scan.base.mark = this
+      scan.base.branch = scan
     }
-    return alt !== this
+    for (let scan = alt; scan; scan = scan.parent) {
+      if (scan.base.mark === this) {
+        return scan.base.branch !== scan
+      }
+    }
+    return false
   }
 }
 
@@ -229,7 +235,7 @@ pp.regexp_disjunction = function(state) {
   if (trackDisjunction) state.branchID = new BranchID(state.branchID)
   this.regexp_alternative(state)
   while (state.eat(0x7C /* | */)) {
-    if (trackDisjunction) state.branchID = new BranchID(state.branchID.parent)
+    if (trackDisjunction) state.branchID = new BranchID(state.branchID.parent, state.branchID.base)
     this.regexp_alternative(state)
   }
   if (trackDisjunction) state.branchID = state.branchID.parent
