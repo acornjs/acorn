@@ -425,7 +425,12 @@ pp.parseSubscript = function(base, startPos, startLoc, noCalls, maybeAsyncArrow,
 pp.parseExprAtom = function(refDestructuringErrors, forInit, forNew) {
   // If a division operator appears in an expression position, the
   // tokenizer got confused, and we force it to read a regexp instead.
-  if (this.type === tt.slash) this.readRegexp()
+  if (this.type === tt.slash) {
+    this.readRegexp()
+  } else if (this.type === tt.assign && this.value === "/=") {
+    this.pos = this.start + 1
+    this.readRegexp()
+  }
 
   let node, canBeArrow = this.potentialArrowAt === this.start
   switch (this.type) {

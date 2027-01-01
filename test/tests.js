@@ -29979,4 +29979,90 @@ test("foo.if() / 2", {
 
 test("({a: /=/})", {}, {ecmaVersion: 5})
 
+test("var x\n/=/.test(y)", {
+  type: "Program",
+  body: [
+    {
+      type: "VariableDeclaration",
+      declarations: [
+        {
+          type: "VariableDeclarator",
+          id: {
+            type: "Identifier",
+            name: "x"
+          },
+          init: null
+        }
+      ],
+      kind: "var"
+    },
+    {
+      type: "ExpressionStatement",
+      expression: {
+        type: "CallExpression",
+        callee: {
+          type: "MemberExpression",
+          object: {
+            type: "Literal",
+            start: 6,
+            end: 9,
+            loc: {
+              start: {line: 2, column: 0},
+              end: {line: 2, column: 3}
+            },
+            raw: "/=/",
+            regex: {pattern: "=", flags: ""}
+          },
+          property: {
+            type: "Identifier",
+            name: "test"
+          },
+          computed: false
+        },
+        arguments: [
+          {
+            type: "Identifier",
+            name: "y"
+          }
+        ]
+      }
+    }
+  ]
+}, {ecmaVersion: "latest", locations: true, loose: false})
+
+test("var x\n/=a/g", {
+  type: "Program",
+  body: [
+    {
+      type: "VariableDeclaration",
+      kind: "var"
+    },
+    {
+      type: "ExpressionStatement",
+      expression: {
+        type: "Literal",
+        start: 6,
+        end: 11,
+        raw: "/=a/g",
+        regex: {pattern: "=a", flags: "g"}
+      }
+    }
+  ]
+}, {ecmaVersion: "latest", loose: false})
+
+test("x\n/= 2", {
+  type: "Program",
+  body: [
+    {
+      type: "ExpressionStatement",
+      expression: {
+        type: "AssignmentExpression",
+        operator: "/=",
+        left: {type: "Identifier", name: "x"},
+        right: {type: "Literal", value: 2}
+      }
+    }
+  ]
+}, {ecmaVersion: "latest"})
+
 testFail("[".repeat(2000) + "1" + "]".repeat(2000), "~Not enough stack space", {ecmaVersion: "latest"})
